@@ -1,6 +1,7 @@
 # Notice
 
-Talk Talk is a port of **Earshot** by rjwittams to the edulab design system.
+Talk Talk is a port of **Earshot** by rjwittams to the edulab design system, with a text-to-speech tab
+built on **Wilga** by lion-ai.
 
 - Original: https://huggingface.co/spaces/rjwittams/earshot (source: https://github.com/rjwittams/earshot), licensed under Apache 2.0.
 - Copied on 2026-12-09 from revision `acd584b61a48819ebf8850c765fc2a4e3e63844a`.
@@ -8,7 +9,7 @@ Talk Talk is a port of **Earshot** by rjwittams to the edulab design system.
 
 ## What is unchanged
 
-Everything in `js/` except the three files listed below, and everything in `assets/`: the speech
+Everything in `js/` except the files listed below, and everything in `assets/`: the speech
 engine, the hand-written WebGPU decoder, word alignment, live transcription, speaker labelling and
 the example recordings.
 
@@ -16,13 +17,27 @@ the example recordings.
 
 | File | Change |
 |---|---|
-| `index.html` | Rewritten: edulab top bar, two views (Transcribe, Measurements), cards. Element ids the scripts use are kept. |
+| `index.html` | Rewritten: edulab top bar, three views (Transcribe, Speak, Measure), cards. Element ids the scripts use are kept. |
 | `css/app.css`, `css/tokens.css` | New: edulab styles and tokens in place of the original inline styles. |
 | `js/shell.js` | New: icons, nav arrows, the Reset dialog. |
-| `js/main.js` | Model files come from the Hugging Face Hub by default, on localhost too (`?models=local` reads `models/`). The Measurements side panel is a view of its own (`#measurements`). The four timing stages have edulab tones. The top bar has a model switch (Nano or Large, with a download-size prompt for a model not yet stored); the engine button beside it shows only GPU or CPU. The full-size model is named "Large". The engine dialog ignores clicks while it is opening (repeated clicks used to duplicate the model rows). |
+| `js/speak.js`, `js/speak-worker.js` | New, not from Earshot: the Speak view and the worker that runs Wilga. |
+| `js/main.js` | Model files come from the Hugging Face Hub by default, on localhost too (`?models=local` reads `models/`). The Measurements side panel is a view of its own (`#measurements`, the Measure tab), and the view switch also knows `#speak`. The four timing stages have edulab tones. The top bar has a model switch (Nano or Large, with a download-size prompt for a model not yet stored); the engine button beside it shows only GPU or CPU. The full-size model is named "Large". The engine dialog ignores clicks while it is opening (repeated clicks used to duplicate the model rows). |
 | `js/overview.js` | Time labels on the overview are 14 px (were 10 px). The dark-mode repaint listener is removed. |
 | `js/transcript.js` | Timeline ruler labels are 14 px (were 10 px), with a taller ruler and strip to hold them. The dark-mode repaint listener is removed. |
 | all `js/*.js` | Source-map comments removed (the maps are not shipped). |
+
+## Wilga (the Speak tab)
+
+- Original: https://huggingface.co/lion-ai/wilga, version 0.3.0, licensed under **CC BY-NC 4.0**
+  (Attribution-NonCommercial). Its licence and notice are in [js/wilga/LICENSE](js/wilga/LICENSE) and
+  [js/wilga/NOTICE](js/wilga/NOTICE).
+- `js/wilga/wilga.js` is `web/wilga.js` from that repository, copied on 2026-12-09 and unchanged.
+- The models (`pl/model.onnx`, `en/model.onnx`) and the WebAssembly text front ends are not in this
+  repository: the page downloads them from the Hugging Face Hub at run time. ONNX Runtime Web 1.20.1,
+  which Wilga runs on, loads from jsDelivr.
+- `js/speak-worker.js` wraps the model call to read the length of every sound, which the library itself
+  does not return. The two sample texts on the Speak tab are those of Wilga's demo page.
+- The non-commercial condition covers the Speak tab only. The rest of the app stays Apache 2.0.
 
 ## Third-party models and data
 

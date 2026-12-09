@@ -604,17 +604,19 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && opts().open) {
     opts().querySelector("summary").focus();
 } });
 // edulab port: the measurements are a view of their own, switched in the top bar (#measurements in the address)
+// and so is Speak (#speak, js/speak.js)
+const viewOfHash = () => ({ "#measurements": "measurements", "#speak": "speak" })[location.hash] ?? "transcribe";
 function setAppView(v) {
     document.body.dataset.view = v;
     for (const b of document.querySelectorAll(".edu-nav-track [data-view]"))
         b.setAttribute("aria-selected", String(b.dataset.view === v));
-    if ((location.hash === "#measurements") !== (v === "measurements"))
-        history.replaceState(null, "", `${location.pathname}${location.search}${v === "measurements" ? "#measurements" : ""}`);
+    if (viewOfHash() !== v)
+        history.replaceState(null, "", `${location.pathname}${location.search}${v === "transcribe" ? "" : `#${v}`}`);
 }
 for (const b of document.querySelectorAll(".edu-nav-track [data-view]"))
     b.onclick = () => setAppView(b.dataset.view); // the buttons' data-view values are the views
-addEventListener("hashchange", () => setAppView(location.hash === "#measurements" ? "measurements" : "transcribe"));
-setAppView(location.hash === "#measurements" ? "measurements" : "transcribe");
+addEventListener("hashchange", () => setAppView(viewOfHash()));
+setAppView(viewOfHash());
 // ---- full screen: the transcript alone, in the browser's full screen where there is one --------------------
 const transcriptBox = () => $("full").closest(".transcript"); // the button is inside the transcript box
 function setFull(on) {

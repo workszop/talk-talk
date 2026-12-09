@@ -4,7 +4,7 @@
     python3 serve.py [port]        (default 8123), then open http://127.0.0.1:<port>/
 
 The app also runs from any plain static host. Isolation adds two things: WebAssembly threads
-(a faster CPU fallback) and the page-memory figure in Measurements.
+(a faster CPU fallback) and the page-memory figure on the Measure tab.
 """
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

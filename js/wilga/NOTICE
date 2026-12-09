@@ -1,0 +1,30 @@
+Wilga
+Polish and English text-to-speech models, front ends and runtime code.
+Licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0; see LICENSE).
+
+This product includes or is derived from the following third-party work:
+
+1. tiny-voca (https://github.com/n4ze3m/tiny-voca, https://huggingface.co/n4ze3m/tiny-voca)
+   Copyright 2026 Muhammed Nazeem. Licensed under the Apache License, Version 2.0.
+   Wilga's model architecture, training code, ONNX export and sentence splitting are modified versions of
+   tiny-voca. Main changes: a Polish and an English front end without eSpeak, a 160-coefficient harmonic
+   envelope, three-band aperiodicity, a longer synthesis FFT, sentence-structure and expressiveness
+   conditioning, random harmonic phase, multi-voice training. No tiny-voca weights are used.
+
+2. CMUdict (https://github.com/cmusphinx/cmudict), Copyright (C) 1993-2015 Carnegie Mellon University.
+   BSD-2-Clause style licence, reproduced in licenses/CMUdict.txt (and in the Python package as
+   wilga/_text/cmudict_en.LICENSE); the English WebAssembly front end contains the dictionary. Used as the English pronunciation lexicon, as training data of the English letter-to-sound model, and
+   for the respelling of English words in Polish text.
+
+3. PoliMorf 0.6.7 (http://zil.ipipan.waw.pl/PoliMorf), M. Woliński, M. Miłkowski, M. Ogrodniczuk,
+   A. Przepiórkowski, 2012. Distributed under the 2-clause BSD licence. Two tables of the Polish front end
+   (g2p_pl_boundaries.tsv, g2p_pl_foreign.tsv) and the filtering of english_pl.tsv are derived from it; the
+   dictionary itself is not included.
+
+Training data of the voices:
+
+- MC Speech (M. Czyżnikiewicz, 2022), CC0 1.0: Polish training data (one speaker); this voice is not released.
+- Hi-Fi TTS (E. Bakhturina, V. Lavrukhin, B. Ginsburg, Y. Zhang, 2021), CC BY 4.0, from LibriVox recordings:
+  English voices "emma", "james", "henry" are trained on the recordings of speakers 92, 6097 and 9017.
+- Speech synthesized with VoxCPM2 (OpenBMB, Apache-2.0) in voices designed from text descriptions: the seven
+  released Polish voices. They are not voices of real people.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Speech to text that stays on this device: Cohere Transcribe 2 runs in the browser on WebGPU, with word timestamps, speaker labels and live transcription of the microphone, another tab or a file.">
+<meta name="description" content="Speech to text that stays on this device: Cohere Transcribe 2 runs in the browser on WebGPU, with word timestamps, speaker labels and live transcription of the microphone, another tab or a file. And text to speech in Polish and English with Wilga.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=202612090924">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=202612090924">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=202612090924">
@@ -26,12 +26,13 @@
     <button type="button" class="edu-nav-arrow" data-dir="-1" aria-label="Back" hidden>‹</button>
     <div class="edu-nav-track" role="tablist">
       <button type="button" role="tab" data-view="transcribe" aria-selected="true">Transcribe</button>
-      <button type="button" role="tab" data-view="measurements" aria-selected="false">Measurements</button>
+      <button type="button" role="tab" data-view="speak" aria-selected="false">Speak</button>
+      <button type="button" role="tab" data-view="measurements" aria-selected="false">Measure</button>
     </div>
     <button type="button" class="edu-nav-arrow" data-dir="1" aria-label="Forward" hidden>›</button>
   </nav>
   <div class="edu-tools">
-    <div class="seg" role="radiogroup" aria-label="Model">
+    <div class="seg" id="modelSeg" role="radiogroup" aria-label="Model">
       <label title="Cohere Transcribe 2.0 Nano: fast on phones and laptops alike"><input type="radio" name="modelPick" value="q4" checked><span>Nano</span></label>
       <label title="Cohere Transcribe 2.0 at full size: about four times slower, slightly more accurate"><input type="radio" name="modelPick" value="large-q4"><span>Large</span></label>
     </div>
@@ -133,6 +134,53 @@
     </section>
   </div>
 
+  <!-- Speak: the text beside the speech made from it (Wilga, js/speak.js) -->
+  <div class="bench" id="viewSpeak" data-fit>
+    <section class="card stage" data-tone="ink" aria-label="Text">
+      <div class="card-head"><span class="tile-h"><span class="badge tone-ink"><i data-lucide="type" class="ic" aria-hidden="true"></i></span><h2>Text</h2></span></div>
+      <div class="card-body speak-body">
+        <div class="field">
+          <span class="label" id="spLangLabel">Language</span>
+          <div class="seg wide" role="radiogroup" aria-labelledby="spLangLabel">
+            <label><input type="radio" name="spLang" value="pl"><span>Polish</span></label>
+            <label><input type="radio" name="spLang" value="en"><span>English</span></label>
+          </div>
+        </div>
+        <textarea id="spText" aria-label="Text to speak" maxlength="3000" spellcheck="false"></textarea>
+        <button type="button" class="edu-btn speak-btn" id="spSpeak" disabled>Speak</button>
+        <div class="loading" id="spBarWrap"><div id="spBar"></div></div>
+        <p class="model-status" id="spModelStatus" role="status"></p>
+        <hr class="audio-rule">
+        <div class="rows">
+          <label class="field"><span class="label">Voice</span><select id="spVoice" disabled></select></label>
+          <div class="row slider-row" title="How fast the voice reads: 1.00 is the pace the model predicts">
+            <label class="label" for="spSpeed">Speed</label>
+            <input type="range" id="spSpeed" min="0.7" max="1.5" step="0.05" value="1">
+            <output for="spSpeed" id="spSpeedOut"></output>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage speech" data-tone="yellow" aria-label="Speech">
+      <div class="card-head"><span class="tile-h"><span class="badge tone-ink"><i data-lucide="volume-2" class="ic" aria-hidden="true"></i></span><h2>Speech</h2></span></div>
+      <div class="card-body tx-body">
+        <div class="tape">
+          <canvas id="spWave" aria-label="The speech as a waveform: click or drag to jump there"></canvas>
+        </div>
+        <div class="transport">
+          <button type="button" class="btn-ghost small" id="spPlay" hidden>Play</button>
+          <span class="sp-time" id="spTime"></span>
+          <span class="status" id="spStatus" role="status"></span>
+        </div>
+        <div class="tbody" id="spBody">
+          <p class="empty" id="spEmpty">Press Speak. The speech appears here: each sentence the way the model reads it out, and under it the sounds it is made of. Click a sound to hear it from there.</p>
+          <div id="spList" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <!-- Measurements: what the model costs on this device -->
   <div class="measure" id="viewMeasure" data-fit>
     <section class="card" id="speedBox" aria-label="Speed">
@@ -177,6 +225,7 @@
   <a href="https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM">WeSpeaker</a> (CC BY 4.0).
   Built on <a href="https://huggingface.co/spaces/rjwittams/earshot">Earshot</a> by rjwittams (Apache 2.0),
   <a href="https://github.com/rjwittams/earshot">source</a>.
+  Speech synthesis by <a href="https://huggingface.co/lion-ai/wilga">Wilga</a> by lion-ai (CC BY-NC 4.0, non-commercial use).
 </footer>
 
 <dialog id="engine" aria-labelledby="engineTitle">
@@ -238,5 +287,6 @@
 <script type="module" src="js/shell.js"></script>
 <script type="module" src="js/fakemic.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/speak.js"></script>
 </body>
 </html>
