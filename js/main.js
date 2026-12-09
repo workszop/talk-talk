@@ -1095,6 +1095,8 @@ for (const r of document.querySelectorAll("input[name=modelPick]"))
             return loadModel(id);
         const man = await fetch(`${modelDir(id)}manifest.json`, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
         const dlg = $("modelDlg");
+        if (dlg.open || document.querySelector("input[name=modelPick]:checked")?.value !== id)
+            return; // picked again, or back, while the size was being fetched
         dlg.dataset.model = id;
         $("modelDlgTitle").textContent = `Download ${modelName(id)}?`;
         $("modelDlgText").textContent = `${man ? `${mb(downloadSize(man))} to download, once` : "A large download, once"}; afterwards it loads from this device. ${MODELS.find((m) => m.id === id)?.why || ""}`;
@@ -1109,13 +1111,29 @@ $("modelDlg").addEventListener("close", () => {
 });
 showModelPick();
 // ---- engine dialog ----------------------------------------------------------------------------------------
+// edulab port: the dialog opens after its sizes have been fetched, so a second click while that is under way is
+// ignored (each one used to add the model rows again), and the button shows that it is busy
+let engineOpening = false;
 $("engineBtn").onclick = async () => {
+    if (engineOpening || $("engine").open)
+        return;
+    engineOpening = true;
+    $("engineBtn").setAttribute("aria-busy", "true");
+    try {
+        await openEngine();
+    }
+    finally {
+        engineOpening = false;
+        $("engineBtn").removeAttribute("aria-busy");
+    }
+};
+async function openEngine() {
     const dlg = $("engine"), fs = $("fsModel");
-    fs.querySelectorAll(".opt").forEach((o) => o.remove());
     const [stored, manifests] = await Promise.all([
         storedModels(Object.fromEntries(MODELS.map((m) => [m.id, modelDir(m.id)]))),
         Promise.all(MODELS.map((m) => fetch(`${modelDir(m.id)}manifest.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null))),
     ]);
+    fs.querySelectorAll(".opt").forEach((o) => o.remove()); // after the wait: the rows are built from here on
     MODELS.forEach((m, i) => {
         const man = manifests[i];
         if (!man)
@@ -1156,7 +1174,7 @@ $("engineBtn").onclick = async () => {
     if (!navigator.gpu)
         dlg.querySelector("input[name=device][value=webgpu]").disabled = true; // the dialog has a WebGPU option
     dlg.showModal();
-};
+}
 $("engine").addEventListener("close", () => {
     const dlg = $("engine");
     if (dlg.returnValue !== "apply")

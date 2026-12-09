@@ -65,6 +65,7 @@ button:disabled { cursor: default; }
   font: 600 15px/1.2 var(--font-display); white-space: nowrap; transition: background-color .15s; }
 .btn-ghost:hover:not(:disabled) { background: var(--paper-2); }
 .btn-ghost:disabled { opacity: .45; }
+.btn-ghost[aria-busy="true"] { opacity: .6; cursor: progress; }
 .btn-ghost.small { padding: 6px 12px; font-size: 14px; }
 .btn-ghost.icon { padding: 7px; line-height: 0; }
 .engine-btn b { font-weight: 700; }
