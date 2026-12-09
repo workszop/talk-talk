@@ -16,7 +16,7 @@ python3 serve.py          # http://127.0.0.1:8123/
 ```
 
 Any static host works too. `serve.py` adds the cross-origin isolation headers, which give WebAssembly
-threads and the page-memory figure in Measurements.
+threads and the page-memory figure in Measurements; the live site is served without them.
 
 The first visit downloads the model from the Hugging Face Hub (Nano: about 285 MB) and keeps it in the
 browser. The switch in the top bar changes to Large (Cohere Transcribe 2.0 at full size, about 1.27 GB:
