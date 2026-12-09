@@ -4,6 +4,8 @@ Speech to text that stays on your device, in the edulab look. Cohere Transcribe 
 on WebGPU (WebAssembly as a fallback), with word timestamps, speaker labels and live transcription of
 the microphone, another tab or a file. Nothing is uploaded.
 
+Live: https://talk-talk.warsztaty-ai.com/
+
 A port of [Earshot](https://huggingface.co/spaces/rjwittams/earshot) by rjwittams (Apache 2.0); see
 [NOTICE.md](NOTICE.md) for what was changed.
 
