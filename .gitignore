@@ -1,0 +1,16 @@
+# Intermediate working artifacts: never committed
+/mockups/
+/plans/
+/superpowers/
+/progress.md
+/review*.md
+/scratch/
+*.plan.md
+*.draft.*
+/ux-audit/
+
+# Local
+__pycache__/
+*.pyc
+.DS_Store
+/models/
