@@ -36,7 +36,10 @@ the example recordings.
   repository: the page downloads them from the Hugging Face Hub at run time. ONNX Runtime Web 1.20.1,
   which Wilga runs on, loads from jsDelivr.
 - `js/speak-worker.js` wraps the model call to read the length of every sound, which the library itself
-  does not return. The two sample texts on the Speak tab are those of Wilga's demo page.
+  does not return.
+- The two sample texts on the Speak tab are the opening lines of Joseph Heller's "Catch-22", in the
+  original and in the Polish translation ("Paragraf 22"). They are short quotations and not covered by
+  this repository's licence.
 - The non-commercial condition covers the Speak tab only. The rest of the app stays Apache 2.0.
 
 ## Third-party models and data

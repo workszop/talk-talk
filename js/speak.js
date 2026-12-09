@@ -9,11 +9,23 @@ const VOICES = {
     dorota: "mature woman", marta: "woman, warm", zosia: "young woman", nela: "young woman, melancholic",
     tomasz: "man, baritone", kuba: "young man", jerzy: "older man", emma: "woman", james: "man", henry: "man",
 };
-// The sample texts of Wilga's own demo: a time, an abbreviation and a date each, which the model reads out in words.
+// The opening of Joseph Heller's "Catch-22", in the Polish translation and in the original.
 const SAMPLES = {
-    pl: "Dzień dobry! Spotkanie przeniesiono na 14:30, więc mamy jeszcze ok. 45 minut. Dr Nowak przyjedzie 5 maja.",
-    en: "Hello! The meeting moved to 3:30 pm on March 14th, so we have about 45 minutes left.",
+    pl: "Była to miłość od pierwszego wejrzenia.\n\n"
+        + "Kiedy Yossarian po raz pierwszy ujrzał kapelana, natychmiast zapałał do niego szalonym uczuciem.\n\n"
+        + "Yossarian leżał w szpitalu z bólami wątroby, które jakoś nie mogły się przerodzić w pospolitą żółtaczkę. "
+        + "Lekarzy zbijało to z tropu. Gdyby to była żółtaczka, mogliby przystąpić do leczenia. "
+        + "Gdyby to nie była żółtaczka i bóle ustąpiłyby same, mogliby go wypisać ze szpitala. "
+        + "Tymczasem fakt, że było to cały czas takie ni to, ni owo, wprawiał ich w zakłopotanie.",
+    en: "It was love at first sight.\n\n"
+        + "The first time Yossarian saw the chaplain he fell madly in love with him.\n\n"
+        + "Yossarian was in the hospital with a pain in his liver that fell just short of being jaundice. "
+        + "The doctors were puzzled by the fact that it wasn\u2019t quite jaundice. If it became jaundice they could treat it. "
+        + "If it didn\u2019t become jaundice and went away they could discharge him. "
+        + "But this just being short of jaundice all the time confused them.",
 };
+// The voice chosen when none is saved; a language not listed here takes Wilga's own default.
+const DEFAULT_VOICE = { pl: "tomasz" };
 const BYTES = { pl: { model: 24.2e6, frontend: 4.3e6 }, en: { model: 24.2e6, frontend: 16e6 } }; // download sizes, for the bar
 const SENTENCE_GAP = 0.25, PIECE_GAP = 0.1; // seconds of silence between sentences, and inside a split sentence
 const HOP = 256;                            // samples in one model frame
@@ -149,7 +161,8 @@ function renderVoices() {
     if (!ready)
         return;
     const saved = localStorage.getItem(`speakVoice.${state.language}`);
-    const chosen = ready.voices.includes(saved) ? saved : ready.defaultVoice;
+    const preferred = DEFAULT_VOICE[state.language];
+    const chosen = ready.voices.includes(saved) ? saved : ready.voices.includes(preferred) ? preferred : ready.defaultVoice;
     for (const v of ready.voices)
         voice.add(new Option(VOICES[v] ? `${cap(v)} (${VOICES[v]})` : cap(v), v, false, v === chosen));
     publish({ voice: voice.value });
