@@ -332,6 +332,13 @@ fieldset:disabled { opacity: .45; }
 }
 @media (prefers-reduced-motion: reduce) { .loading > div { transition: none; } }
 
+/* a 1280 px laptop: the content column is 900 px, so the bar and the transcript head give up what they can spare */
+@media (max-width: 1365px) {
+  .engine-btn .lbl { display: none; }
+  .edu-nav-track > * { padding-inline: 12px; }
+  .bench { grid-template-columns: 360px minmax(0, 1fr); gap: 16px; }
+  .transcript > .card-head .tile-h { display: none; }
+}
 /* a narrow window: the two panels stack and the page scrolls (the lab is built for a desktop) */
 @media (max-width: 860px) {
   .bench { grid-template-columns: minmax(0, 1fr); height: auto; }
