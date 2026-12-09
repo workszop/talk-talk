@@ -40,7 +40,8 @@ button:disabled { cursor: default; }
   font-family: var(--font-display); font-weight: 700; font-size: 38px; letter-spacing: -.02em; line-height: 1.1;
   color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; flex: 0 1 auto; }
 @media (max-width: 1700px) { .edu-app-title { font-size: 30px; } }
-@media (max-width: 1439px) { .edu-app-title { font-size: 24px; margin-left: 10px; padding-left: 10px; } }
+@media (max-width: 1439px) { .edu-app-title { font-size: 24px; margin-left: 10px; padding-left: 10px; }
+  .edu-tools .btn-ghost { padding-inline: 12px; } .edu-nav { margin-left: 0; } }
 @media (max-width: 640px)  { .edu-app-title { font-size: 19px; } }
 
 .edu-nav { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; margin-left: 8px; }
@@ -240,7 +241,7 @@ dt .key { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 /* ---- dialogs, drop target, footer ----------------------------------------------------------------------- */
 dialog { border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); padding: 0;
   width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: var(--shadow-lg); }
-#resetDlg { width: min(480px, calc(100vw - 24px)); }
+#resetDlg, #modelDlg { width: min(480px, calc(100vw - 24px)); }
 dialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
 dialog form { padding: 22px 24px; }
 dialog h2 { margin: 0 0 6px; font-size: 25px; }

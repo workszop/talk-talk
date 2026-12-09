@@ -17,12 +17,14 @@ Any static host works too. `serve.py` adds the cross-origin isolation headers, w
 threads and the page-memory figure in Measurements.
 
 The first visit downloads the model from the Hugging Face Hub (Nano: about 285 MB) and keeps it in the
-browser. Needs Chrome or Edge with WebGPU for the fast path.
+browser. The switch in the top bar changes to Large (Cohere Transcribe 2.0 at full size, about 1.27 GB:
+slower, slightly more accurate); Nano is the default. Needs Chrome or Edge with WebGPU for the fast path.
 
 ## Useful addresses
 
 - `?encoder=fp32` – full-precision encoder, for GPUs where the 16-bit one gives wrong text.
 - `?device=wasm` – run on the CPU.
+- `?model=large-q4` – the Large model.
 - `?source=media&media=reading&pace=ahead&run=1` – transcribe the bundled 25 s clip on load.
 - `#measurements` – open the Measurements view.
 

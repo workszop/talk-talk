@@ -31,8 +31,12 @@
     <button type="button" class="edu-nav-arrow" data-dir="1" aria-label="Forward" hidden>›</button>
   </nav>
   <div class="edu-tools">
-    <button type="button" class="btn-ghost engine-btn" id="engineBtn" aria-haspopup="dialog" title="Change the model and where it runs">
-      <i data-lucide="cpu" class="ic" aria-hidden="true"></i><span class="lbl">Model</span><b id="engineName">Nano</b></button>
+    <div class="seg" role="radiogroup" aria-label="Model">
+      <label title="Cohere Transcribe 2.0 Nano: fast on phones and laptops alike"><input type="radio" name="modelPick" value="q4" checked><span>Nano</span></label>
+      <label title="Cohere Transcribe 2.0 at full size: about four times slower, slightly more accurate"><input type="radio" name="modelPick" value="large-q4"><span>Large</span></label>
+    </div>
+    <button type="button" class="btn-ghost engine-btn" id="engineBtn" aria-haspopup="dialog" title="Change where the model runs, and remove downloaded models">
+      <i data-lucide="cpu" class="ic" aria-hidden="true"></i><span class="lbl">Engine</span><b id="engineName">GPU</b></button>
     <button type="button" class="edu-reset"><i data-lucide="trash-2" class="ic" aria-hidden="true"></i>Reset</button>
   </div>
 </div></header>
@@ -195,6 +199,17 @@
     <div class="dialog-actions">
       <button class="btn-ghost" value="cancel" formnovalidate>Cancel</button>
       <button class="edu-btn" value="apply" id="engineApply">Load</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modelDlg" aria-labelledby="modelDlgTitle">
+  <form method="dialog">
+    <h2 id="modelDlgTitle">Download the model?</h2>
+    <p class="lede" id="modelDlgText"></p>
+    <div class="dialog-actions">
+      <button class="btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="edu-btn" value="download">Download</button>
     </div>
   </form>
 </dialog>

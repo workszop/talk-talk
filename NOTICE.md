@@ -19,7 +19,7 @@ the example recordings.
 | `index.html` | Rewritten: edulab top bar, two views (Transcribe, Measurements), cards. Element ids the scripts use are kept. |
 | `css/app.css`, `css/tokens.css` | New: edulab styles and tokens in place of the original inline styles. |
 | `js/shell.js` | New: icons, nav arrows, the Reset dialog. |
-| `js/main.js` | Model files come from the Hugging Face Hub by default, on localhost too (`?models=local` reads `models/`). The Measurements side panel is a view of its own (`#measurements`). The four timing stages have edulab tones. The engine name in the top bar is shorter. |
+| `js/main.js` | Model files come from the Hugging Face Hub by default, on localhost too (`?models=local` reads `models/`). The Measurements side panel is a view of its own (`#measurements`). The four timing stages have edulab tones. The top bar has a model switch (Nano or Large, with a download-size prompt for a model not yet stored); the engine button beside it shows only GPU or CPU. The full-size model is named "Large". |
 | `js/overview.js` | Time labels on the overview are 14 px (were 10 px). The dark-mode repaint listener is removed. |
 | `js/transcript.js` | Timeline ruler labels are 14 px (were 10 px), with a taller ruler and strip to hold them. The dark-mode repaint listener is removed. |
 | all `js/*.js` | Source-map comments removed (the maps are not shipped). |

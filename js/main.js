@@ -37,7 +37,7 @@ for (const [param, key, ok] of LINKED) {
 }
 const MODELS = [
     { id: "q4", name: "Nano", why: "Fast on phones and laptops alike." },
-    { id: "large-q4", name: "Transcribe 2.0", why: "The full-size model: about four times slower, slightly more accurate." },
+    { id: "large-q4", name: "Large", why: "Cohere Transcribe 2.0 at full size: about four times slower, slightly more accurate." },
 ];
 const names = new Intl.DisplayNames(["en"], { type: "language" });
 for (const l of LANGUAGES)
@@ -317,7 +317,7 @@ const devHost = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.1
 const localModels = params.get("models") === "local"; // edulab port: the Hub by default, on a dev host too
 const modelDir = (id) => (localModels || !HUB[id] ? `models/${id}/` : HUB[id]);
 const modelName = (id) => MODELS.find((m) => m.id === id)?.name || id;
-$("engineName").textContent = modelName(choice.model);
+$("engineName").textContent = choice.device === "wasm" ? "CPU" : "GPU"; // edulab port: the model has its own switch beside it
 const t0 = performance.now();
 Transcriber.load({
     model: choice.model,
@@ -347,7 +347,7 @@ Transcriber.load({
     if (!t.persisted)
         notes.push("the browser may clear the stored model if space runs low");
     $("modelStatus").textContent = `${modelName(choice.model)} is ready on ${where}, loaded ${from} in ${secs} s.` + (notes.length ? ` Note: ${notes.join("; ")}.` : "");
-    $("engineName").textContent = `${modelName(choice.model)} · ${t.device === "webgpu" ? "GPU" : "CPU"}`; // short: it sits in the top bar
+    $("engineName").textContent = t.device === "webgpu" ? "GPU" : "CPU";
     $("benchOrtLabel").hidden = !t.gpuDecoder;
     const ortSize = (t.manifest.files["decoder.onnx"]?.size || 0) + (t.manifest.files["decoder.onnx.data"]?.size || 0);
     if (ortSize)
@@ -365,7 +365,7 @@ Transcriber.load({
 });
 function updateButtons() {
     const idle = asr && !busy && !live;
-    for (const r of document.querySelectorAll("input[name=source], input[name=pace]"))
+    for (const r of document.querySelectorAll("input[name=source], input[name=pace], input[name=modelPick]"))
         r.disabled = !!live || busy;
     mediaPicker.disabled = !!live || busy;
     micPicker.disabled = !!live || busy;
@@ -1066,6 +1066,48 @@ function readout() {
 }
 setInterval(readout, 1000);
 readout();
+// ---- model switch (edulab port): Nano or Large, in the top bar ---------------------------------------------
+/** What a model's first load downloads: the fp16 encoder, the hand-written decoder's weights and the aligner. */
+const downloadSize = (man) => ["encoder-fp16.onnx", "encoder-fp16.onnx.data", "decoder.bin", "decoder.json", "align.onnx", "align.onnx.data"]
+    .reduce((a, k) => a + (man.files[k]?.size || 0), 0);
+const showModelPick = () => { for (const r of document.querySelectorAll("input[name=modelPick]"))
+    r.checked = r.value === choice.model; };
+/** Reload with that model; where it runs (device, decoder, encoder) stays as it is. */
+function loadModel(id) {
+    const p = new URLSearchParams();
+    for (const k of ["device", "decoder", "encoder", "models"]) {
+        const v = params.get(k);
+        if (v)
+            p.set(k, v);
+    }
+    if (id !== "q4")
+        p.set("model", id);
+    location.search = p.toString();
+}
+// the radios' values are model ids; a model not yet on this device says how big its download is first
+for (const r of document.querySelectorAll("input[name=modelPick]"))
+    r.onchange = async () => {
+        const id = r.value;
+        if (id === choice.model)
+            return;
+        const stored = await storedModels({ [id]: modelDir(id) }).catch(() => ({}));
+        if (stored[id])
+            return loadModel(id);
+        const man = await fetch(`${modelDir(id)}manifest.json`, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+        const dlg = $("modelDlg");
+        dlg.dataset.model = id;
+        $("modelDlgTitle").textContent = `Download ${modelName(id)}?`;
+        $("modelDlgText").textContent = `${man ? `${mb(downloadSize(man))} to download, once` : "A large download, once"}; afterwards it loads from this device. ${MODELS.find((m) => m.id === id)?.why || ""}`;
+        dlg.showModal();
+    };
+$("modelDlg").addEventListener("close", () => {
+    const dlg = $("modelDlg");
+    if (dlg.returnValue === "download" && dlg.dataset.model)
+        loadModel(dlg.dataset.model);
+    else
+        showModelPick(); // cancelled: the switch goes back to the model in use
+});
+showModelPick();
 // ---- engine dialog ----------------------------------------------------------------------------------------
 $("engineBtn").onclick = async () => {
     const dlg = $("engine"), fs = $("fsModel");
@@ -1078,8 +1120,7 @@ $("engineBtn").onclick = async () => {
         const man = manifests[i];
         if (!man)
             return; // not published here
-        const f = man.files, size = ["encoder-fp16.onnx", "encoder-fp16.onnx.data", "decoder.bin", "decoder.json", "align.onnx", "align.onnx.data"]
-            .reduce((a, k) => a + (f[k]?.size || 0), 0);
+        const size = downloadSize(man);
         const opt = document.createElement("label");
         opt.className = "opt";
         opt.innerHTML = `<input type="radio" name="model" value="${m.id}"><b>${m.name}</b><span class="stored"></span><span class="why"></span>`;
