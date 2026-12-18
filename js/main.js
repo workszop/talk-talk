@@ -604,8 +604,8 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && opts().open) {
     opts().querySelector("summary").focus();
 } });
 // edulab port: the measurements are a view of their own, switched in the top bar (#measurements in the address)
-// and so is Speak (#speak, js/speak.js)
-const viewOfHash = () => ({ "#measurements": "measurements", "#speak": "speak" })[location.hash] ?? "transcribe";
+// and so are Speak (#speak, js/speak.js) and Clone (#clone, js/clone.js)
+const viewOfHash = () => ({ "#measurements": "measurements", "#speak": "speak", "#clone": "clone" })[location.hash] ?? "transcribe";
 function setAppView(v) {
     document.body.dataset.view = v;
     for (const b of document.querySelectorAll(".edu-nav-track [data-view]"))

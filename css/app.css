@@ -41,7 +41,8 @@ button:disabled { cursor: default; }
   color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; flex: 0 1 auto; }
 @media (max-width: 1700px) { .edu-app-title { font-size: 30px; } }
 @media (max-width: 1439px) { .edu-app-title { font-size: 24px; margin-left: 10px; padding-left: 10px; }
-  .edu-tools .btn-ghost { padding-inline: 12px; } .edu-nav { margin-left: 0; } }
+  .edu-tools .btn-ghost { padding-inline: 12px; } .edu-nav { margin-left: 0; }
+  .edu-wordmark { display: none; } }   /* four tabs need its room: the mark alone stands for edulab */
 @media (max-width: 640px)  { .edu-app-title { font-size: 19px; } }
 
 .edu-nav { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; margin-left: 8px; }
@@ -148,9 +149,10 @@ main.lab { padding: 20px var(--gutter) 24px; }
 .stage[data-tone="ink"]    { --tone-fill: var(--ink);         --tone-ink: var(--paper); }
 
 body:not([data-view="transcribe"]) #viewTranscribe, body:not([data-view="speak"]) #viewSpeak,
-body:not([data-view="measurements"]) #viewMeasure { display: none; }
-/* the model switch and Engine belong to speech recognition: Speak runs its own small model on the CPU */
-body[data-view="speak"] #modelSeg, body[data-view="speak"] #engineBtn { display: none; }
+body:not([data-view="clone"]) #viewClone, body:not([data-view="measurements"]) #viewMeasure { display: none; }
+/* the model switch and Engine belong to speech recognition: Speak and Clone run their own models */
+body[data-view="speak"] #modelSeg, body[data-view="speak"] #engineBtn,
+body[data-view="clone"] #modelSeg, body[data-view="clone"] #engineBtn { display: none; }
 
 /* Transcribe: controls beside their result, one viewport under the bar; only the transcript scrolls */
 .bench { display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 20px; align-items: stretch;
@@ -194,7 +196,7 @@ dt .key { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .transcript.full #full .leave { display: inline; }
 .tx-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
 .tape { position: relative; flex: none; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; padding: 0 8px; }
-#tape, #spWave { display: block; width: 100%; height: 66px; font-family: var(--font-mono); touch-action: none; }
+#tape, .speak-wave { display: block; width: 100%; height: 66px; font-family: var(--font-mono); touch-action: none; }
 #tape[tabindex="0"] { cursor: pointer; }
 .tape .hint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px; text-align: center;
   font-size: 15px; line-height: 1.35; color: var(--ink-3); pointer-events: none; }
@@ -216,10 +218,10 @@ dt .key { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .transcript.full .tx-body { padding: 18px 32px 12px; }
 .transcript:fullscreen { background: var(--surface); }
 
-/* Speak: the text card and the speech made from it */
+/* Speak and Clone: the text card and the speech made from it */
 .speak-body { display: flex; flex-direction: column; gap: 10px; overflow: auto; }
 .speak-body > * { flex: none; }
-#spText { flex: 1 1 150px; min-height: 150px; width: 100%; resize: none; padding: 12px 14px; border: 1px solid var(--line-strong);
+.speak-text { flex: 1 1 150px; min-height: 150px; width: 100%; resize: none; padding: 12px 14px; border: 1px solid var(--line-strong);
   border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 400 18px/1.5 var(--font-sans); }
 .speak-btn { width: 100%; }
 .slider-row { grid-template-columns: 6.6rem minmax(0, 1fr) 6ch; }
@@ -229,7 +231,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; heigh
   border: 2px solid var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; }
 input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface);
   border: 2px solid var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; }
-#spWave { cursor: pointer; touch-action: none; }
+.speak-wave { cursor: pointer; touch-action: none; }
 .sp-time { font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .sp-sent { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); margin-bottom: 8px; }
 .sp-sent.now { border-color: var(--ink); }
@@ -240,6 +242,16 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .sp-sound.stressed { font-weight: 700; color: var(--ink); }
 .sp-sound:hover { background: var(--paper-3); }
 .sp-sound.now { background: var(--yellow); color: var(--yellow-ink); }
+/* Clone: a piece of the text is faint until its speech is made, then a click plays it */
+.cl-piece { cursor: pointer; }
+.cl-piece .sp-said { margin: 0; }
+.cl-piece.pending { cursor: default; border-style: dashed; }
+.cl-piece.pending .sp-said { color: var(--ink-3); }
+.cl-piece:not(.pending):hover { background: var(--paper-2); }
+.voice-ref { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+.voice-ref:empty { display: none; }
+.voice-own { justify-self: start; }
+.voice-own .ic { width: 16px; height: 16px; }
 
 /* Measurements: four cards, two by two */
 .measure { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, auto)); gap: 20px;
@@ -271,6 +283,13 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 dialog { border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); padding: 0;
   width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: var(--shadow-lg); }
 #resetDlg, #modelDlg { width: min(480px, calc(100vw - 24px)); }
+#cloneDlg { width: min(600px, calc(100vw - 24px)); }
+#cloneDlg form { display: grid; gap: 12px; }
+#cloneDlg h2, #cloneDlg .lede, #cloneDlg .dialog-actions { margin: 0; }
+#cloneDlg .dialog-actions { justify-content: space-between; }
+#cloneDlg .dialog-actions > :last-child { margin-left: auto; }
+.read-this { margin: 0; padding: 14px 16px; border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--paper-2);
+  font: 500 20px/1.45 var(--font-sans); color: var(--ink); }
 dialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
 dialog form { padding: 22px 24px; }
 dialog h2 { margin: 0 0 6px; font-size: 25px; }
@@ -361,7 +380,7 @@ fieldset:disabled { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .loading > div { transition: none; } }
 
 /* a 1280 px laptop: the content column is 900 px, so the bar and the transcript head give up what they can spare */
-/* three tabs and the model controls share the bar: below 1536 px it gives up spacing and the word "Engine" */
+/* four tabs and the model controls share the bar: below 1536 px it gives up spacing and the word "Engine" */
 @media (max-width: 1535px) {
   .engine-btn .lbl { display: none; }
   .edu-header-inner { gap: 10px; }

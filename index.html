@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Speech to text that stays on this device: Cohere Transcribe 2 runs in the browser on WebGPU, with word timestamps, speaker labels and live transcription of the microphone, another tab or a file. And text to speech in Polish and English with Wilga.">
+<meta name="description" content="Speech to text that stays on this device: Cohere Transcribe 2 runs in the browser on WebGPU, with word timestamps, speaker labels and live transcription of the microphone, another tab or a file. And text to speech: in Polish and English with Wilga, or in a cloned voice in seven languages with Reverb.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=202612090924">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=202612090924">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=202612090924">
@@ -27,6 +27,7 @@
     <div class="edu-nav-track" role="tablist">
       <button type="button" role="tab" data-view="transcribe" aria-selected="true">Transcribe</button>
       <button type="button" role="tab" data-view="speak" aria-selected="false">Speak</button>
+      <button type="button" role="tab" data-view="clone" aria-selected="false">Clone</button>
       <button type="button" role="tab" data-view="measurements" aria-selected="false">Measure</button>
     </div>
     <button type="button" class="edu-nav-arrow" data-dir="1" aria-label="Forward" hidden>›</button>
@@ -146,7 +147,7 @@
             <label><input type="radio" name="spLang" value="en"><span>English</span></label>
           </div>
         </div>
-        <textarea id="spText" aria-label="Text to speak" maxlength="3000" spellcheck="false"></textarea>
+        <textarea id="spText" class="speak-text" aria-label="Text to speak" maxlength="3000" spellcheck="false"></textarea>
         <button type="button" class="edu-btn speak-btn" id="spSpeak" disabled>Speak</button>
         <div class="loading" id="spBarWrap"><div id="spBar"></div></div>
         <p class="model-status" id="spModelStatus" role="status"></p>
@@ -166,7 +167,7 @@
       <div class="card-head"><span class="tile-h"><span class="badge tone-ink"><i data-lucide="volume-2" class="ic" aria-hidden="true"></i></span><h2>Speech</h2></span></div>
       <div class="card-body tx-body">
         <div class="tape">
-          <canvas id="spWave" aria-label="The speech as a waveform: click or drag to jump there"></canvas>
+          <canvas id="spWave" class="speak-wave" aria-label="The speech as a waveform: click or drag to jump there"></canvas>
         </div>
         <div class="transport">
           <button type="button" class="btn-ghost small" id="spPlay" hidden>Play</button>
@@ -176,6 +177,44 @@
         <div class="tbody" id="spBody">
           <p class="empty" id="spEmpty">Press Speak. The speech appears here: each sentence the way the model reads it out, and under it the sounds it is made of. Click a sound to hear it from there.</p>
           <div id="spList" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Clone: the text beside the speech made from it in a copied voice (Reverb on the GPU, js/clone.js) -->
+  <div class="bench" id="viewClone" data-fit>
+    <section class="card stage" data-tone="ink" aria-label="Text">
+      <div class="card-head"><span class="tile-h"><span class="badge tone-ink"><i data-lucide="type" class="ic" aria-hidden="true"></i></span><h2>Text</h2></span></div>
+      <div class="card-body speak-body">
+        <label class="row"><span class="label">Language</span><select id="clLang"></select></label>
+        <textarea id="clText" class="speak-text" aria-label="Text to speak" maxlength="3000" spellcheck="false"></textarea>
+        <button type="button" class="edu-btn speak-btn" id="clSpeak" disabled>Speak</button>
+        <div class="loading done" id="clBarWrap"><div id="clBar"></div></div>
+        <p class="model-status" id="clModelStatus" role="status"></p>
+        <hr class="audio-rule">
+        <div class="rows">
+          <label class="field"><span class="label">Voice</span><select id="clVoice"></select></label>
+          <p class="voice-ref" id="clRef"></p>
+          <button type="button" class="btn-ghost small voice-own" id="clOwn"><i data-lucide="mic" class="ic" aria-hidden="true"></i><span>Record your voice</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage speech" data-tone="yellow" aria-label="Speech">
+      <div class="card-head"><span class="tile-h"><span class="badge tone-ink"><i data-lucide="volume-2" class="ic" aria-hidden="true"></i></span><h2>Speech</h2></span></div>
+      <div class="card-body tx-body">
+        <div class="tape">
+          <canvas id="clWave" class="speak-wave" aria-label="The speech as a waveform: click or drag to jump there"></canvas>
+        </div>
+        <div class="transport">
+          <button type="button" class="btn-ghost small" id="clPlay" hidden>Play</button>
+          <span class="sp-time" id="clTime"></span>
+          <span class="status" id="clStatus" role="status"></span>
+        </div>
+        <div class="tbody" id="clBody">
+          <p class="empty" id="clEmpty">Press Speak. The model copies the chosen voice from a few seconds of someone speaking and reads your text in it, piece by piece. Numbers and symbols appear here written out in words, the way they are read. Click a piece to hear it from there.</p>
+          <div id="clList" hidden></div>
         </div>
       </div>
     </section>
@@ -226,6 +265,8 @@
   Built on <a href="https://huggingface.co/spaces/rjwittams/earshot">Earshot</a> by rjwittams (Apache 2.0),
   <a href="https://github.com/rjwittams/earshot">source</a>.
   Speech synthesis by <a href="https://huggingface.co/lion-ai/wilga">Wilga</a> by lion-ai (CC BY-NC 4.0, non-commercial use).
+  Voice cloning by <a href="https://huggingface.co/software-mansion/Reverb-TTS">Reverb-TTS</a> by Software Mansion (CC BY-NC 4.0, non-commercial use),
+  run with <a href="https://docs.swmansion.com/runntime/">ruNNtime</a> (MIT).
 </footer>
 
 <dialog id="engine" aria-labelledby="engineTitle">
@@ -274,6 +315,22 @@
   </form>
 </dialog>
 
+<dialog id="cloneDlg" aria-labelledby="cloneDlgTitle">
+  <form method="dialog">
+    <h2 id="cloneDlgTitle">Your voice</h2>
+    <p class="lede">Press Record and read the sentence aloud at your normal pace. The model needs 3 to 12 seconds of clean speech. The recording is turned into a voice on this device and is not sent anywhere. The first time, this downloads a voice encoder of about 170 MB.</p>
+    <label class="row"><span class="label">Language</span><select id="clOwnLang"></select></label>
+    <blockquote class="read-this" id="clSentence"></blockquote>
+    <button type="button" class="edu-btn listen" id="clRecord">Record</button>
+    <div class="loading" id="clMeterWrap"><div id="clMeter"></div></div>
+    <p class="model-status" id="clOwnStatus" role="status"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-ghost" id="clForget" hidden>Remove my voice</button>
+      <button class="btn-ghost" value="cancel" formnovalidate>Close</button>
+    </div>
+  </form>
+</dialog>
+
 <div id="drop" hidden>Drop to transcribe</div>
 <datalist id="voiceNames"></datalist>
 <audio id="player" hidden></audio>
@@ -288,5 +345,6 @@
 <script type="module" src="js/fakemic.js"></script>
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/speak.js"></script>
+<script type="module" src="js/clone.js"></script>
 </body>
 </html>
