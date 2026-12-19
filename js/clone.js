@@ -44,6 +44,7 @@ const PIECE_GAP = 0.2;                      // seconds of silence between two pi
 const RECORD_MIN = 3, RECORD_MAX = 12;      // seconds of a recorded voice
 const RECORD_RATE = 24000;                  // the sample rate the voice encoder takes
 const RECORD_PEAK = 0.9, RECORD_GAIN = 40;  // a quiet recording is turned up to this peak, by this much at most
+const RECORD_SILENT = 0.001;                // a recording that never gets louder than this is a muted microphone
 // Where a text may be cut, best first: after a sentence or at a line break, after a comma, between words.
 const CUTS = [/(?<=[.!?]["\u201d\u00bb')\]]*)\s+|\n+/u, /(?<=[,;:])\s+/u, /\s+/u];
 
@@ -63,7 +64,7 @@ const state = {
     now: null,
     autoplay: false,    // the speech still has to start by itself
 };
-const rec = { on: false, stream: null, recorder: null, context: null, startedAt: 0, frame: 0, encoding: false };
+const rec = { opening: false, on: false, stream: null, recorder: null, context: null, startedAt: 0, frame: 0, encoding: false };
 let engine = null;      // a promise of {lib, verbalize, cache, model}: the library and the GPU device, set up once
 
 // ─── DOM refs ───
@@ -97,7 +98,9 @@ function setOwnStatus(words, error = false) {
 function boot() {
     engine ??= (async () => {
         const [lib, verbalis] = await Promise.all([import("./reverb/runntime.js"), import("./reverb/verbalis.js")]);
-        lib.initRunntime(await lib.tgpu.init({ device: { optionalFeatures: ["subgroups", "shader-f16"] } }));
+        const root = await lib.tgpu.init({ device: { optionalFeatures: ["subgroups", "shader-f16"] } });
+        lib.initRunntime(root);
+        root.device.lost.then((info) => lost(info.message));
         const cache = await lib.createOpfsCache("talk-talk-reverb").catch(() => undefined);
         const made = {};
         // numbers, dates and symbols written out in words, the way the model has to read them
@@ -302,7 +305,9 @@ function load() {
             onProgress: (name, done, total) => { state.progress = total ? done / total : 0; renderModel(); },
         });
         state.loadSeconds = (performance.now() - started) / 1000;
-        localStorage.setItem("cloneModel", "1"); // the weights are in this browser now: the next visit loads them unasked
+        // the weights are in this browser now: the next visit loads them unasked. Without the browser's storage
+        // nothing was kept, and a next visit would download them again, so it asks again.
+        if (e.cache) localStorage.setItem("cloneModel", "1");
         publish({ state: "ready" });
     }).catch((error) => {
         state.failed = message(error);
@@ -328,6 +333,8 @@ async function speak() {
     renderModel();
     try {
         const e = await boot(), from = await voiceOf(name);
+        if (id !== state.id)    // stopped while the voice was downloading
+            return;
         // The voice says the text's language, whatever language it was recorded in.
         const reference = { ...from, transcript: e.verbalize(from.transcript, from.language), language: l };
         const pace = letters(reference.transcript) / voiceSeconds(reference);   // letters this voice says in a second
@@ -401,18 +408,37 @@ function stop() {
     renderModel();
 }
 
+// The GPU went away (a driver reset, the browser's GPU process starting again) and took the model with it.
+// The button offers the model again: that makes a new device and loads the weights kept in this browser.
+function lost(why) {
+    engine = null;
+    state.tts = null;
+    if (out.busy) stop();
+    state.failed = `the GPU stopped${why ? ` (${why})` : ""}. Load the model again.`;
+    publish({ state: "error" });
+    renderModel();
+}
+
 // Recording a voice: the microphone goes to a MediaRecorder; a level meter shows it is heard.
 async function record() {
+    if (rec.opening)    // a second press while the microphone opens: one recording, not two microphones
+        return;
+    rec.opening = true;
     setOwnStatus("");
+    let stream;
     try {
-        rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     }
     catch (error) {
         setOwnStatus(`The microphone did not open: ${message(error)}`, true);
         publish({ rec: "error" });
         return;
     }
-    if (!dlg.open) { rec.stream.getTracks().forEach((t) => t.stop()); return; }
+    finally {
+        rec.opening = false;
+    }
+    if (!dlg.open) { stream.getTracks().forEach((t) => t.stop()); return; }
+    rec.stream = stream;
     const chunks = [];
     rec.recorder = new MediaRecorder(rec.stream);
     rec.recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
@@ -471,10 +497,10 @@ async function recorded(blob, seconds) {
         const samples = await e.lib.decodeAudio(await blob.arrayBuffer(), RECORD_RATE);
         // The copied voice is as loud as its recording, so a quiet microphone is turned up first.
         const peak = samples.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
-        if (peak > 0) {
-            const gain = Math.min(RECORD_GAIN, RECORD_PEAK / peak);
-            for (let i = 0; i < samples.length; i++) samples[i] *= gain;
-        }
+        if (peak < RECORD_SILENT)
+            throw new Error("the microphone gave only silence. Check that it is not muted.");
+        const gain = Math.min(RECORD_GAIN, RECORD_PEAK / peak);
+        for (let i = 0; i < samples.length; i++) samples[i] *= gain;
         maker = await e.lib.createVoiceMaker(e.model, {
             cache: e.cache,
             onProgress: (name, done, total) => { $("clMeter").style.width = `${total ? Math.round(100 * done / total) : 0}%`; },
@@ -559,7 +585,10 @@ const shown = () => {
         renderReference();
         out.draw();
     }
-    else if (out.playing) out.pause();
+    else {
+        state.autoplay = false; // speech still being made must not start by itself in a view that is not shown
+        if (out.playing) out.pause();
+    }
 };
 new MutationObserver(shown).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
 

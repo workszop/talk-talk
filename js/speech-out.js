@@ -81,6 +81,9 @@ export function speechOut({ view, wave, playBtn, time, onPlayhead }) {
         },
         // Puts a piece on the timeline after `gap` seconds of silence and returns it. It is not playing yet.
         append(audio, gap = 0) {
+            // The playhead was waiting at the end. step() restarts the clock there on every frame, but a hidden
+            // tab draws no frames: without this the wait would count as speech and cut the start of the piece.
+            if (this.playing && this.time >= this.seconds) { this.from = this.seconds; this.startedAt = this.context.currentTime; }
             if (this.pieces.length)
                 this.seconds += gap;
             const piece = { audio, t0: this.seconds };
